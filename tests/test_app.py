@@ -197,3 +197,13 @@ def test_official_request_filters():
     assert bulletin(subject="Gıda ürünleri")[0]["score"] == 5
     assert bulletin(subject="Ambalajlı gıda tedarikçisi arayışı")[0]["score"] == 7
     assert bulletin(subject="Dondurulmuş tavuk, gıda")[0] is None
+
+
+def test_broken_secrets_lock_the_app(tmp_path, monkeypatch):
+    from streamlit.testing.v1 import AppTest
+    (tmp_path / ".streamlit").mkdir()
+    (tmp_path / ".streamlit" / "secrets.toml").write_text("APP_PASSWORD = “abc”\n", encoding="utf-8")
+    monkeypatch.chdir(tmp_path)
+    app = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "app.py")
+    at = AppTest.from_file(app, default_timeout=30).run()
+    assert not at.exception and "Secrets" in at.error[0].value and not at.multiselect

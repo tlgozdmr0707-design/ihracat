@@ -33,6 +33,8 @@ Düğme adları zamanla biraz değişebilir.
    APP_PASSWORD = "buraya-kendi-sifreniz"
    ```
 
+   Tırnaklar düz (`"`) olmalı. iPhone kıvrık tırnak (`“ ”`) yazarsa ayar çalışmaz: satırı buradan kopyalayın ya da iPhone'da **Ayarlar → Genel → Klavye → Akıllı Noktalama**'yı kapatın.
+
 ### 3. Ana ekrana ekleme
 Size verilen `....streamlit.app` adresini iPhone'da **Safari** ile açın → **Paylaş** → **Ana Ekrana Ekle**.
 

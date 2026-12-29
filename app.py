@@ -1,6 +1,7 @@
 """İhracat Radarı: mobil uyumlu arayüz."""
 import hmac
 import io
+import os
 import re
 import threading
 from datetime import date, datetime, timedelta, timezone
@@ -33,6 +34,17 @@ def secret(name, default=""):
 
 
 # ---------- Şifre (isteğe bağlı) ----------
+try:
+    len(st.secrets)
+except Exception:
+    # Secrets yazılmış ama okunamıyorsa uygulama şifresiz AÇILMAMALI
+    if any(os.path.exists(os.path.join(d, ".streamlit", "secrets.toml")) for d in (os.path.expanduser("~"), os.getcwd(), os.path.dirname(os.path.abspath(__file__)))):
+        st.title("🍪 İhracat Radarı")
+        st.error("Secrets bölümü hatalı yazılmış, bu yüzden uygulama kilitli.")
+        st.markdown("Streamlit'te **Settings → Secrets** bölümünü açın ve şunları kontrol edin:\n"
+                    "- Tırnaklar düz olmalı: `\"` (iPhone'un yazdığı `“ ”` çalışmaz)\n- Her ayar ayrı satırda olmalı\n\nDoğru örnek:")
+        st.code('APP_PASSWORD = "sifreniz"', language="toml")
+        st.stop()
 if secret("APP_PASSWORD") and not st.session_state.get("ok"):
     st.title("🍪 İhracat Radarı")
     with st.form("giris"):
@@ -352,6 +364,8 @@ if last_search and not job["running"] and db.get_setting("auto", True):
         launch(last_search["countries"], last_search["count"], ai_config(), last_search.get("tenders", True))
 
 st.title("🍪 İhracat Radarı")
+if not secret("APP_PASSWORD"):
+    st.warning("Şifre ayarlanmamış: adresi bilen herkes bu uygulamayı açabilir.")
 if backup and backup.error:
     st.error("Otomatik yedek çalışmıyor. Ayrıntı: Ayarlar ekranı.")
 page = st.segmented_control("Menü", ["🔍 Ara", "📋 Talepler", "⚙️ Ayarlar"], default="🔍 Ara", required=True, label_visibility="collapsed", width="stretch", key="menu")
